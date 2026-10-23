@@ -1,0 +1,96 @@
+# Joystick Controller Configuration
+
+joystick:
+  device_index: 0
+
+serial:
+  port: "socket://192.168.1.1:3001"  # Serial port for ESP32 communication
+  baudrate: 115200
+  timeout: 1
+  # The ESP32 UART is currently 9600 baud. A complete control packet is
+  # roughly 60 bytes, so 10 Hz keeps the transparent UART link below capacity.
+  send_rate_hz: 10
+
+axes:
+  # 4-Thruster Drive & Steering Axes
+  - name: "surge"
+    axis_index: 3  # Throttle forward / reverse
+    device_type: "motor_group"
+    deadzone: 0.1
+    invert: true  # Throttle reports forward as a negative value
+    output_min: -100
+    output_max: 100
+    epsilon: 5
+
+  - name: "sway"
+    axis_index: 0  # Reserved; not used by the current four-motor layout
+    device_type: "motor_group"
+    deadzone: 0.1
+    invert: false
+    output_min: -100
+    output_max: 100
+    epsilon: 5
+
+  - name: "yaw"
+    axis_index: 0  # Joystick horizontal: left -, right +
+    device_type: "motor_group"
+    deadzone: 0.1
+    invert: false
+    output_min: -100
+    output_max: 100
+    epsilon: 5
+
+  - name: "heave"
+    axis_index: 1  # Joystick vertical: forward -, back +
+    device_type: "motor_group"
+    deadzone: 0.1
+    invert: false
+    output_min: -100
+    output_max: 100
+    epsilon: 5
+
+# Ballast Pump Control
+# Self-centering ballast control: left = empty, center = stop, right = fill.
+  - name: "pump"
+    axis_index: 2
+    device_type: "pump"
+    deadzone: 0.1
+    invert: false
+    output_min: -100  # Full reverse (Empty)
+    output_max: 100   # Full forward (Fill)
+
+# Mixed four-motor layout:
+#   M1 = front horizontal motor on the right
+#   M2 = front horizontal motor on the left
+#   M3 = rear vertical motor 1
+#   M4 = rear vertical motor 2
+#
+# The front pair provides forward/reverse (surge) and turning (yaw). The rear
+# pair provides rise/dive (heave). Sway is not available with only two
+# horizontal motors. The ballast pump remains available for buoyancy and trim.
+# Reverse the yaw or heave signs if the first low-power test moves opposite to
+# the requested joystick direction.
+motor_mixing:
+  M1:
+    surge: 1.0
+    yaw: 1.0
+  M2:
+    surge: 1.0
+    yaw: -1.0
+  M3:
+    heave: 1.0
+  M4:
+    heave: 1.0
+
+buttons:
+  - name: "toggle_light"
+    button_index: 10  # Joystick test: Button 10
+    command: "TOGGLE_LIGHT"
+
+  - name: "read_pressure"
+    button_index: 4  # Joystick test: Button 4
+    command: "PRESSURE"
+
+  - name: "solenoid_override"
+    button_index: 3  # Joystick test: Button 3
+    command: "SOLENOID_OVERRIDE"
