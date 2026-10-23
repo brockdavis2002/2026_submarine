@@ -207,4 +207,4 @@ initialize a smart-servo bus, or register that servo, so it is not part of the
 active wiring map above.
 
 ## Project origin
-This project was originally started with me, Blaine Freestone & Matthew Wahlquist, but is currently being redesigned to operate more effectively and remain stable, fixing some of the bugs that we had found in the last design https://github.com/blainefreestone/submarine/tree/main)
+This project was originally started with me, Blaine Freestone & Matthew Wahlquist, but is currently being redesigned to operate more effectively and remain stable, fixing some of the bugs that we had found in the last design https://github.com/blainefreestone/submarine/tree/main
