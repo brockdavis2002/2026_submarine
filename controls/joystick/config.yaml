@@ -62,8 +62,8 @@ axes:
 # Mixed four-motor layout:
 #   M1 = front horizontal motor on the right
 #   M2 = front horizontal motor on the left
-#   M3 = rear vertical motor 1
-#   M4 = rear vertical motor 2
+#   M3 = rear-right vertical motor
+#   M4 = rear-left vertical motor
 #
 # The front pair provides forward/reverse (surge) and turning (yaw). The rear
 # pair provides rise/dive (heave). Sway is not available with only two

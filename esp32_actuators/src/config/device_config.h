@@ -30,9 +30,9 @@
 #define SOL_IN3_PIN  33
 #define SOL_IN4_PIN  32
 
-// --- UNDERWATER LED LIGHT PIN ---
+// --- BLUE ROBOTICS LUMEN LIGHT PWM SIGNAL ---
 #ifndef LIGHT_GPIO_PIN
-#define LIGHT_GPIO_PIN 27  // Adjust this to match your actual light relay/transistor pin
+#define LIGHT_GPIO_PIN 27
 #endif
 
 // --- COMMAND PARSER CONFIG ---

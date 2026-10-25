@@ -12,6 +12,7 @@ extern Servo thrusterM1;
 extern Servo thrusterM2;
 extern Servo thrusterM3;
 extern Servo thrusterM4;
+extern Servo underwaterLight;
 
 char CommandParser::command_buffer_[CommandParser::COMMAND_BUFFER_SIZE];
 size_t CommandParser::buffer_pos_ = 0;
@@ -102,7 +103,8 @@ bool CommandParser::parseAndExecute(const char* cmd_str) {
         char* state_str = strchr(work_buf, ',');
         if (state_str) {
             int state = atoi(state_str + 1);
-            digitalWrite(LIGHT_GPIO_PIN, state ? HIGH : LOW);
+            // Blue Robotics Lumen: 1100 us = off, 1900 us = full brightness.
+            underwaterLight.writeMicroseconds(state ? 1900 : 1100);
             return true;
         }
     }

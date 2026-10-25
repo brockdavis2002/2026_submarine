@@ -25,6 +25,7 @@ Servo thrusterM1;
 Servo thrusterM2;
 Servo thrusterM3;
 Servo thrusterM4;
+Servo underwaterLight;
 
 // Define the MS5837 sensor instance
 MS5837 sensor;
@@ -68,9 +69,10 @@ void setup() {
     delay(3000); // Allow the ESCs time to initialize and confirm neutral.
     Serial.println("ESC neutral initialization complete.");
 
-    // Initialize light GPIO pin
-    pinMode(LIGHT_GPIO_PIN, OUTPUT);
-    digitalWrite(LIGHT_GPIO_PIN, LOW);  // Ensure light is off at startup
+    // Initialize Blue Robotics Lumen light PWM signal.
+    // 1100 us = off, 1900 us = full brightness.
+    underwaterLight.attach(LIGHT_GPIO_PIN, 1100, 1900);
+    underwaterLight.writeMicroseconds(1100);
 
     // Initialize L298N Pump Pins (Channel A) & Solenoid Pins (Channel B)
     pinMode(PUMP_IN1_PIN, OUTPUT);
