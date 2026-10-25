@@ -26,11 +26,11 @@ Transparent bridge in submarine Raspberry Pi
 ESP32 UART2: GPIO16 (RX2) and GPIO17 (TX2)
     ├── GPIO4  → M1 front horizontal ESC signal
     ├── GPIO18 → M2 front horizontal ESC signal
-    ├── GPIO19 → M3 rear vertical ESC signal
-    ├── GPIO23 → M4 rear vertical ESC signal
+    ├── GPIO19 → M3 rear-right vertical ESC signal
+    ├── GPIO23 → M4 rear-left vertical ESC signal
     ├── GPIO25/26 → ballast pump driver
     ├── GPIO32/33 → solenoid driver
-    ├── GPIO27 → light driver
+    ├── GPIO27 → Lumen yellow PWM signal
     └── GPIO21/22 → MS5837 I2C
 ```
 
@@ -50,13 +50,13 @@ These are ESP32 **GPIO numbers**, not physical header-pin numbers.
 | GND | Bridge signal ground | Required UART reference |
 | 4 | M1 ESC signal | Front horizontal motor, right side |
 | 18 | M2 ESC signal | Front horizontal motor, left side |
-| 19 | M3 ESC signal | Rear vertical motor 1 |
-| 23 | M4 ESC signal | Rear vertical motor 2 |
+| 19 | M3 ESC signal | Rear-right vertical motor |
+| 23 | M4 ESC signal | Rear-left vertical motor |
 | 26 | L298N IN1 | Ballast pump direction input 1 |
 | 25 | L298N IN2 | Ballast pump direction input 2 |
 | 33 | L298N IN3 | Solenoid driver input |
 | 32 | L298N IN4 | Solenoid channel reference; firmware holds LOW |
-| 27 | Light driver/relay input | Underwater light control |
+| 27 | Lumen yellow signal wire | Light PWM control |
 | 21 | MS5837 SDA | I2C data |
 | 22 | MS5837 SCL | I2C clock |
 | GND | All signal-device grounds | Common logic reference |
@@ -70,8 +70,8 @@ ground to ESP32 ground:
 |---|---:|---|
 | M1 | GPIO4 | Front horizontal, right |
 | M2 | GPIO18 | Front horizontal, left |
-| M3 | GPIO19 | Rear vertical 1 |
-| M4 | GPIO23 | Rear vertical 2 |
+| M3 | GPIO19 | Rear-right vertical |
+| M4 | GPIO23 | Rear-left vertical |
 
 The ESC high-current battery wires go to the propulsion battery/power
 distribution, and the three ESC motor wires go to their matching brushless
@@ -89,7 +89,8 @@ tool in `arduino_uno_esc_setup/` is only for one-ESC-at-a-time signal testing.
 ### Motor layout and direction
 
 The current mixer assumes M1 and M2 are the front horizontal motors, with M1
-on the right and M2 on the left. M3 and M4 are the rear vertical motors. The
+on the right and M2 on the left. M3 is the rear-right vertical motor and M4
+is the rear-left vertical motor. The
 front pair receives surge and opposite yaw commands; the rear pair receives
 the heave command together. Sway is not available with this four-motor
 geometry, and the ballast pump is retained for buoyancy/trim rather than
@@ -145,8 +146,11 @@ ESP32 GPIO.
 - L298N solenoid channel B: `IN3 → GPIO33`, `IN4 → GPIO32`; connect the
   solenoid to the channel-B output terminals and power the driver from the
   solenoid supply.
-- Light: `GPIO27 → relay/MOSFET/transistor input`; power the light through that
-  driver, not through GPIO27.
+- Blue Robotics Lumen light: connect **black → common ground**, **red → a
+  suitable 10–48 V light supply**, and **yellow → GPIO27**. The ESP32 sends
+  `1100 µs` for off and `1900 µs` for full brightness. Do not power a Lumen
+  from the H-bridge's 5 V output; GPIO27 supplies only the PWM signal, not the
+  light's power.
 - MS5837: `SDA → GPIO21`, `SCL → GPIO22`, plus the sensor's correctly regulated
   supply and common ground. Follow the exact voltage requirements of the
   breakout board being used.
