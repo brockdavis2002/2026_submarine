@@ -196,12 +196,12 @@ automatic ballast-emptying sequence.
    control link, verify the motors go neutral, confirm the valve opens and the
    pump runs in the empty direction for 8 seconds, then verify both outputs
    stop.
-6. Test one motor at a time at low output, then test the front pair for
+7. Test one motor at a time at low output, then test the front pair for
    forward/reverse and yaw.
-7. Test the rear vertical pair together for rise/dive. If one vertical motor
+8. Test the rear vertical pair together for rise/dive. If one vertical motor
    is mounted with the opposite thrust orientation, invert only that motor's
    `heave` coefficient in the joystick configuration.
-8. Test the ballast driver and solenoid separately before placing the vehicle
+9. Test the ballast driver and solenoid separately before placing the vehicle
    in water.
 
 ## Project folders
