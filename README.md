@@ -176,9 +176,13 @@ follows:
 | `0.0` | `1500 µs` | Neutral/stop |
 | `+1.0` | `1900 µs` | Full forward |
 
-If the control heartbeat disappears for more than 500 ms, the ESP32 sends all
-four ESCs to neutral and turns off the pump and solenoid. `STOP_ALL` performs
-the same output stop immediately.
+If the control heartbeat disappears for more than 500 ms, the ESP32 immediately
+sends all four ESCs to neutral, opens the ballast valve, and runs the pump in
+the empty direction for 8 seconds. The pump then stops and the valve closes.
+Late heartbeat packets cannot interrupt this one-shot emergency sequence;
+normal control can resume after it completes when a fresh heartbeat arrives.
+`STOP_ALL` performs an immediate motor/pump/valve stop without starting the
+automatic ballast-emptying sequence.
 
 ## Power-up and testing order
 
@@ -188,12 +192,16 @@ the same output stop immediately.
 4. Connect propulsion power and confirm the ESCs arm without throttle.
 5. Test the joystick controls and confirm Axis 2 left/center/right ballast
    behavior and the Button 3, 4, and 10 assignments.
-6. Test one motor at a time at low output, then test the front pair for
+6. Test the heartbeat failsafe with the propellers removed: interrupt the
+   control link, verify the motors go neutral, confirm the valve opens and the
+   pump runs in the empty direction for 8 seconds, then verify both outputs
+   stop.
+7. Test one motor at a time at low output, then test the front pair for
    forward/reverse and yaw.
-7. Test the rear vertical pair together for rise/dive. If one vertical motor
+8. Test the rear vertical pair together for rise/dive. If one vertical motor
    is mounted with the opposite thrust orientation, invert only that motor's
    `heave` coefficient in the joystick configuration.
-8. Test the ballast driver and solenoid separately before placing the vehicle
+9. Test the ballast driver and solenoid separately before placing the vehicle
    in water.
 
 ## Project folders

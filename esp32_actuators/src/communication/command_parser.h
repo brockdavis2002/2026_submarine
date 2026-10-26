@@ -43,8 +43,11 @@ private:
     static int8_t pump_direction_;
     static bool solenoid_override_;
     static bool failsafe_active_;
+    static bool emergency_ballast_active_;
+    static uint32_t emergency_ballast_started_ms_;
 
     static constexpr uint32_t COMMAND_TIMEOUT_MS = 500;
+    static constexpr uint32_t EMERGENCY_BALLAST_DURATION_MS = 8000;
 
     /**
      * Parse and execute a complete command string
@@ -53,6 +56,12 @@ private:
 
     /** Stop all outputs after a lost control heartbeat. */
     static void stopOutputs();
+
+    /** Start the automatic ballast-emptying sequence after heartbeat loss. */
+    static void startEmergencyBallast();
+
+    /** Finish the automatic ballast-emptying sequence after eight seconds. */
+    static void updateEmergencyBallast();
 
     /**
      * Helper to trim whitespace
