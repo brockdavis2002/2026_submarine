@@ -22,6 +22,8 @@ uint32_t CommandParser::last_motion_packet_ms_ = 0;
 int8_t CommandParser::pump_direction_ = 0;
 bool CommandParser::solenoid_override_ = false;
 bool CommandParser::failsafe_active_ = false;
+bool CommandParser::emergency_ballast_active_ = false;
+uint32_t CommandParser::emergency_ballast_started_ms_ = 0;
 
 void CommandParser::stopOutputs() {
     thrusterM1.writeMicroseconds(1500);
@@ -35,12 +37,48 @@ void CommandParser::stopOutputs() {
 
     pump_direction_ = 0;
     solenoid_override_ = false;
+    emergency_ballast_active_ = false;
+}
+
+void CommandParser::startEmergencyBallast() {
+    // Stop all four thrusters before starting the emergency ballast action.
+    thrusterM1.writeMicroseconds(1500);
+    thrusterM2.writeMicroseconds(1500);
+    thrusterM3.writeMicroseconds(1500);
+    thrusterM4.writeMicroseconds(1500);
+
+    // Open the valve and run the pump in the empty direction for eight seconds.
+    // PUMP:-1 is the normal command used for ballast emptying.
+    digitalWrite(SOL_IN3_PIN, HIGH);
+    digitalWrite(PUMP_IN1_PIN, LOW);
+    digitalWrite(PUMP_IN2_PIN, HIGH);
+    pump_direction_ = -1;
+    solenoid_override_ = false;
+    emergency_ballast_started_ms_ = millis();
+    emergency_ballast_active_ = true;
+}
+
+void CommandParser::updateEmergencyBallast() {
+    if (!emergency_ballast_active_) {
+        return;
+    }
+
+    if (millis() - emergency_ballast_started_ms_ >= EMERGENCY_BALLAST_DURATION_MS) {
+        digitalWrite(PUMP_IN1_PIN, LOW);
+        digitalWrite(PUMP_IN2_PIN, LOW);
+        digitalWrite(SOL_IN3_PIN, LOW);
+        pump_direction_ = 0;
+        emergency_ballast_active_ = false;
+        Serial.println("FAILSAFE: emergency ballast emptying complete");
+    }
 }
 
 void CommandParser::update() {
     if (last_motion_packet_ms_ == 0) {
         last_motion_packet_ms_ = millis();
     }
+
+    updateEmergencyBallast();
 
     // Listen to Serial2 (pins 16/17) for incoming commands from the Raspberry Pi
     while (Serial2.available() > 0) {
@@ -61,9 +99,9 @@ void CommandParser::update() {
     // crashes, stop every propulsion/ballast output.
     if (!failsafe_active_ &&
         (millis() - last_motion_packet_ms_ > COMMAND_TIMEOUT_MS)) {
-        stopOutputs();
+        startEmergencyBallast();
         failsafe_active_ = true;
-        Serial.println("FAILSAFE: control heartbeat timeout; outputs stopped");
+        Serial.println("FAILSAFE: heartbeat timeout; motors stopped, emptying ballast for 8 seconds");
     }
 }
 
@@ -117,6 +155,14 @@ bool CommandParser::parseAndExecute(const char* cmd_str) {
         strstr(work_buf, "M4:") != nullptr ||
         strstr(work_buf, "PUMP:") != nullptr ||
         strstr(work_buf, "SOL:") != nullptr) {
+
+        // Do not let a late packet interrupt the one-shot emergency sequence.
+        // Once the eight-second emptying cycle completes, a fresh packet may
+        // resume normal operation.
+        if (emergency_ballast_active_) {
+            last_motion_packet_ms_ = millis();
+            return true;
+        }
         
         // 1. Parse Thruster Values (M1 to M4) - Expected range: -1.0 to 1.0
         // Blue Robotics Basic ESC: -1.0 -> 1100µs (reverse), 0.0 -> 1500µs (stop),
