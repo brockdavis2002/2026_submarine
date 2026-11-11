@@ -72,8 +72,8 @@ axes:
 # the requested joystick direction.
 motor_mixing:
   M1:
-    surge: 1.0
-    yaw: 1.0
+    surge: -1.0
+    yaw: -1.0
   M2:
     surge: 1.0
     yaw: -1.0
