@@ -207,11 +207,19 @@ automatic ballast-emptying sequence.
 ## Project folders
 
 - `controls/joystick/` — ground-station joystick mapping and packet sender.
-- `rasberry_pi/` — Raspberry Pi setup, legacy actuator test utilities, and
-  bridge-side support files.
+- `rasberry_pi/` — onboard Ethernet-to-UART bridge setup, static-IP and
+  ser2net documentation, camera forwarding notes, and surface-Pi launcher
+  files.
 - `esp32_actuators/` — PlatformIO ESP32 firmware and hardware pin mapping.
 - `arduino_uno_esc_setup/` — temporary one-ESC-at-a-time Blue Robotics ESC test utility.
 - `simulations/pid/` — buoyancy and PID simulation files.
+
+The surface Pi launcher is documented in
+`rasberry_pi/surface_controller/README.md`. It waits for the onboard Pi at
+`192.168.1.1:3001`, starts the joystick controller, and opens the camera
+stream. The joystick controller has a startup neutral lock: all axes must be
+centered for one second before the controller arms and sends live motor
+commands.
 
 The retained HiWonder smart-servo driver files are reserved for a possible
 future camera-holder servo. The current main firmware does not assign a pin,
