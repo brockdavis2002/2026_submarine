@@ -1,0 +1,21 @@
+%YAML 1.1
+---
+
+# Optional USB serial bridge. Remove this connection if /dev/ttyUSB0 is not
+# present on the onboard Pi.
+connection: &usb_serial
+  accepter: tcp,3000
+  enable: on
+  options:
+    kickolduser: true
+    telnet-brk-on-sync: true
+  connector: serialdev,/dev/ttyUSB0,115200n81,local
+
+# Active Pi UART-to-ESP32 bridge.
+connection: &esp32_uart
+  accepter: tcp,3001
+  enable: on
+  options:
+    kickolduser: true
+    telnet-brk-on-sync: true
+  connector: serialdev,/dev/serial0,9600n81,local

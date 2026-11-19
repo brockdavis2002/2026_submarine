@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Start Submarine Controls
+Comment=Start the joystick controller and camera stream
+Exec=/home/pi/2026_submarine/rasberry_pi/surface_controller/start_submarine.sh
+Icon=applications-games
+Terminal=false
+Categories=Utility;

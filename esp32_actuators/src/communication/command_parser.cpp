@@ -6,6 +6,8 @@
 
 // Bring in the MS5837 sensor instance from main.cpp
 extern MS5837 sensor;
+extern bool pressure_sensor_ready;
+extern float surface_pressure_mbar;
 
 // Bring in the external Servo objects defined in main.cpp so the parser can control them
 extern Servo thrusterM1;
@@ -124,15 +126,52 @@ bool CommandParser::parseAndExecute(const char* cmd_str) {
         return true;
     }
 
+    // Simple command: ZERO_DEPTH
+    // Run this while the sensor is at the water surface and stationary.
+    if (strcmp(work_buf, "ZERO_DEPTH") == 0) {
+        if (!pressure_sensor_ready) {
+            Serial2.println("ERROR: MS5837 is not initialized; depth was not zeroed");
+            return false;
+        }
+
+        constexpr uint8_t ZERO_SAMPLES = 5;
+        float pressure_sum = 0.0f;
+        for (uint8_t i = 0; i < ZERO_SAMPLES; ++i) {
+            sensor.read();
+            pressure_sum += sensor.pressure();
+            delay(10);
+        }
+        surface_pressure_mbar = pressure_sum / ZERO_SAMPLES;
+        Serial2.printf("Depth zeroed at surface pressure: %.2f mbar\n",
+                       surface_pressure_mbar);
+        return true;
+    }
+
     // Simple command: PRESSURE
     if (strcmp(work_buf, "PRESSURE") == 0) {
+        if (!pressure_sensor_ready) {
+            Serial2.println("ERROR: MS5837 is not initialized; pressure unavailable");
+            return false;
+        }
+
         sensor.read();
         float pressure = sensor.pressure();
         float temperature = sensor.temperature();
         float altitude = sensor.altitude();
-        float depth = sensor.depth();
-        // Send telemetry data back to the Raspberry Pi over Serial2
-        Serial2.printf("Pressure: %.2f mbar, Temperature: %.2f C, Altitude: %.2f m, Depth: %.2f m\n", pressure, temperature, altitude, depth);
+        // Calculate depth relative to the calibrated local surface pressure.
+        // Pressure is reported in mbar, so convert the difference to pascals.
+        float depth = (pressure - surface_pressure_mbar) * 100.0f /
+                      (997.0f * 9.80665f);
+        // Send telemetry data back to the Raspberry Pi over Serial2.
+        Serial2.printf(
+            "Pressure: %.2f mbar, Temperature: %.2f C, Altitude: %.2f m, "
+            "Depth: %.2f m, Surface: %.2f mbar\n",
+            pressure,
+            temperature,
+            altitude,
+            depth,
+            surface_pressure_mbar
+        );
         return true;
     }
 
