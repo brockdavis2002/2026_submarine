@@ -92,6 +92,13 @@ class PressureCommand(Command):
         return "PRESSURE\n"
 
 
+class ZeroDepthCommand(Command):
+    """Command to set the current pressure as the zero-depth reference."""
+
+    def to_message(self) -> str:
+        return "ZERO_DEPTH\\n"
+
+
 class PumpCommand(Command):
     """Command to control the ballast pump direction."""
     

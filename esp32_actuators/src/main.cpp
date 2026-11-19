@@ -29,6 +29,8 @@ Servo underwaterLight;
 
 // Define the MS5837 sensor instance
 MS5837 sensor;
+bool pressure_sensor_ready = false;
+float surface_pressure_mbar = 1013.25f;
 
 // --- L298N MOTOR DRIVER PIN DEFINITIONS FOR BALLAST & SOLENOID ---
 #ifndef PUMP_IN1_PIN
@@ -90,10 +92,12 @@ void setup() {
     Wire.begin(I2C_SDA_PIN, I2C_SCL_PIN);
 
     // Initialize the MS5837 sensor
-    if (!sensor.init()) {
+    pressure_sensor_ready = sensor.init();
+    if (!pressure_sensor_ready) {
         Serial.println("ERROR: Unable to initialize MS5837 sensor");
     } else {
         Serial.println("MS5837 sensor initialized successfully");
+        Serial.println("Send ZERO_DEPTH while floating at the surface to set the depth reference.");
     }
     sensor.setFluidDensity(997);
 

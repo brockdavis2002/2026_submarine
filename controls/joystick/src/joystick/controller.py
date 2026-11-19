@@ -7,7 +7,12 @@ from typing import Any
 
 import yaml
 
-from joystick.comms.serial_link import LightCommand, PressureCommand, SerialLink
+from joystick.comms.serial_link import (
+    LightCommand,
+    PressureCommand,
+    SerialLink,
+    ZeroDepthCommand,
+)
 from joystick.mapping import AxisConfig, AxisMapper
 from joystick.reader import JoystickReader
 
@@ -196,6 +201,12 @@ class JoystickController:
                     self.serial_link.send_command(PressureCommand())
                     logger.info(
                         "[Button: %s] Pressure read command sent", name
+                    )
+                elif command == "ZERO_DEPTH":
+                    self.serial_link.send_command(ZeroDepthCommand())
+                    logger.info(
+                        "[Button: %s] Surface depth reference calibration sent",
+                        name,
                     )
                 elif command == "SOLENOID_OVERRIDE":
                     self.solenoid_override_state = (

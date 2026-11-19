@@ -12,6 +12,7 @@
  * M1:<val>,M2:<val>,M3:<val>,M4:<val>,PUMP:<dir>,SOL:<state>  - 4-Thruster & Ballast packet
  * LIGHT,<state>                                             - Toggle underwater LED lights
  * PRESSURE                                                  - Read MS5837 depth/pressure sensor
+ * ZERO_DEPTH                                                - Store current pressure as surface reference
  * STATUS                                                    - Print status of all devices
  * STOP_ALL                                                  - Emergency stop all devices
  */

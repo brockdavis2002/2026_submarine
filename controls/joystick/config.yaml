@@ -50,6 +50,7 @@ axes:
     epsilon: 5
 
 # Ballast Pump Control
+# Press the configured zero_depth button while floating at the surface before a dive.
 # Self-centering ballast control: left = empty, center = stop, right = fill.
   - name: "pump"
     axis_index: 2
@@ -90,6 +91,10 @@ buttons:
   - name: "read_pressure"
     button_index: 4  # Joystick test: Button 4
     command: "PRESSURE"
+
+  - name: "zero_depth"
+    button_index: 11  # Assign/verify this spare joystick button
+    command: "ZERO_DEPTH"
 
   - name: "solenoid_override"
     button_index: 3  # Joystick test: Button 3
