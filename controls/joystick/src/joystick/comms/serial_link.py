@@ -96,7 +96,7 @@ class ZeroDepthCommand(Command):
     """Command to set the current pressure as the zero-depth reference."""
 
     def to_message(self) -> str:
-        return "ZERO_DEPTH\\n"
+        return "ZERO_DEPTH\n"
 
 
 class PumpCommand(Command):
