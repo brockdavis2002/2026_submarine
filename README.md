@@ -14,6 +14,23 @@ Wahlquist, but is currently being redesigned to operate more effectively and
 remain stable, fixing some of the bugs that we had found in the last design:
 [https://github.com/blainefreestone/submarine/tree/main](https://github.com/blainefreestone/submarine/tree/main)
 
+
+## Documentation hub
+
+Quick links to the project documentation and test tools:
+
+- [Wiring and complete ESP32 pinout](docs/wiring/PINOUT.md)
+- [Current hardware and parts list](docs/hardware/PARTS_LIST.md)
+- [Current project status and remaining work](docs/STATUS.md)
+- [Raspberry Pi, Ethernet, UART, camera, and surface-controller setup](rasberry_pi/README.md)
+- [Surface-controller launcher documentation](rasberry_pi/surface_controller/README.md)
+- [Joystick controller configuration](controls/joystick/config.yaml)
+- [Joystick debugging and calibration tools](controls/joystick/Tools/README.md)
+- [ESC setup and calibration utility](arduino_uno_esc_setup/README.md)
+- [ESP32 firmware source](esp32_actuators/)
+- [Joystick controller source](controls/joystick/)
+- [Operation video — audio removed](docs/media/submarine_operation_no_audio.mp4)
+
 ## System signal flow
 
 ```text
@@ -245,10 +262,3 @@ Recent build, integration, and controller photos:
 ![Submarine build photo 7](docs/images/submarine/1000031586.jpg)
 
 ![Submarine build photo 8](docs/images/submarine/1000031590.jpg)
-
-## Documentation and test media
-
-- [Wiring and ESP32 pinout](docs/wiring/PINOUT.md)
-- [Current hardware and parts list](docs/hardware/PARTS_LIST.md)
-- [Current project status](docs/STATUS.md)
-- [Operation video — audio removed](docs/media/submarine_operation_no_audio.mp4)
