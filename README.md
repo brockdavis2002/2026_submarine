@@ -225,3 +225,23 @@ The retained HiWonder smart-servo driver files are reserved for a possible
 future camera-holder servo. The current main firmware does not assign a pin,
 initialize a smart-servo bus, or register that servo, so it is not part of the
 active wiring map above.
+
+## Project photos
+
+Recent build, integration, and controller photos:
+
+![Submarine build photo 1](docs/images/submarine/1000031584.jpg)
+
+![Submarine build photo 2](docs/images/submarine/1000031597.jpg)
+
+![Submarine build photo 3](docs/images/submarine/1000031587.jpg)
+
+![Submarine build photo 4](docs/images/submarine/1000031589.jpg)
+
+![Submarine build photo 5](docs/images/submarine/1000031583.jpg)
+
+![Submarine build photo 6](docs/images/submarine/1000031585.jpg)
+
+![Submarine build photo 7](docs/images/submarine/1000031586.jpg)
+
+![Submarine build photo 8](docs/images/submarine/1000031590.jpg)
