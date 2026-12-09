@@ -29,7 +29,7 @@ Quick links to the project documentation and test tools:
 - [ESC setup and calibration utility](arduino_uno_esc_setup/README.md)
 - [ESP32 firmware source](esp32_actuators/)
 - [Joystick controller source](controls/joystick/)
-- [Watch the submarine operation video on YouTube](https://youtube.com/shorts/wqr6cYexXAg?feature=share)
+- [Watch the Surface test submarine operation video](https://youtube.com/shorts/wqr6cYexXAg?feature=share)
 
 ## System signal flow
 
