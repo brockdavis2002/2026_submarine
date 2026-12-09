@@ -25,4 +25,4 @@
 - Test the failsafe with the pump and valve safely isolated before enabling the complete ballast system.
 - Finalize internal cable management and document any wiring changes.
 
-The operation video in `docs/media/submarine_operation_no_audio.mp4` shows an outside-water system test. It has been re-encoded without audio for project documentation.
+The official operation video is available here: [Watch the submarine operation video on YouTube](https://youtube.com/shorts/wqr6cYexXAg?feature=share). It shows an outside-water system test.
