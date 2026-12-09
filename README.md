@@ -245,3 +245,10 @@ Recent build, integration, and controller photos:
 ![Submarine build photo 7](docs/images/submarine/1000031586.jpg)
 
 ![Submarine build photo 8](docs/images/submarine/1000031590.jpg)
+
+## Documentation and test media
+
+- [Wiring and ESP32 pinout](docs/wiring/PINOUT.md)
+- [Current hardware and parts list](docs/hardware/PARTS_LIST.md)
+- [Current project status](docs/STATUS.md)
+- [Operation video — audio removed](docs/media/submarine_operation_no_audio.mp4)
