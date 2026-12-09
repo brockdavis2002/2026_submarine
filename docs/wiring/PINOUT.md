@@ -2,15 +2,33 @@
 
 This page describes the active four-thruster configuration. GPIO numbers below are ESP32 GPIO numbers, not physical header-pin numbers.
 
-## Signal flow
+## System wiring diagram
 
 ```mermaid
-flowchart LR
-  J[Surface joystick] -->|Ethernet TCP 3001| P[Onboard Raspberry Pi]
-  P -->|UART 9600 8N1| E[ESP32 UART2]
-  E --> M[Four ESCs and actuators]
-  E --> S[MS5837 pressure sensor]
+flowchart TD
+  J[Surface joystick] -->|Ethernet TCP 3001| SP[Surface Pi]
+  SP -->|Direct Ethernet| OP[Onboard Pi]
+  OP -->|UART 9600 8N1| E[ESP32 actuator controller]
+
+  E -->|GPIO4| ESC1[M1 ESC]
+  ESC1 --> M1[Front-right horizontal motor]
+
+  E -->|GPIO18| ESC2[M2 ESC]
+  ESC2 --> M2[Front-left horizontal motor]
+
+  E -->|GPIO19| ESC3[M3 ESC]
+  ESC3 --> M3[Rear-right vertical motor]
+
+  E -->|GPIO23| ESC4[M4 ESC]
+  ESC4 --> M4[Rear-left vertical motor]
+
+  E -->|GPIO27 PWM signal| L[Blue Robotics Lumen light]
+  E -->|GPIO21/22 I2C| S[MS5837 pressure sensor]
+  OP -->|USB camera| C[Onboard camera]
+  OP -->|HTTP 8080| SP
 ```
+
+The ESCs and motors are shown individually so each signal path can be tested separately. The camera connects to the onboard Raspberry Pi, not directly to the ESP32.
 
 ## ESP32 pin map
 
@@ -31,13 +49,27 @@ flowchart LR
 | 21 | MS5837 SDA | I2C data |
 | 22 | MS5837 SCL | I2C clock |
 
-## Wiring rules
+## Individual ESC and motor wiring
 
-- Cross UART connections: Pi TXD → ESP32 GPIO16/RX2 and Pi RXD → ESP32 GPIO17/TX2.
-- Use a common ground between the Pi and ESP32, but do not connect Pi 5 V to an ESP32 UART signal or use it as the ESP32 operating supply.
-- Each ESC signal wire goes to its assigned GPIO and each ESC signal ground goes to ESP32 ground. ESC battery and motor wiring remains in the high-current power domain.
-- The pump, solenoid, and light must be powered through their intended driver/power circuits. ESP32 GPIOs provide control signals only.
-- MS5837 wiring is SDA → GPIO21, SCL → GPIO22, regulated sensor supply, and ground.
+| Pair | ESP32 signal GPIO | ESC signal connection | Motor location |
+|---|---:|---|---|
+| M1 | GPIO4 | M1 ESC signal wire | Front-right horizontal |
+| M2 | GPIO18 | M2 ESC signal wire | Front-left horizontal |
+| M3 | GPIO19 | M3 ESC signal wire | Rear-right vertical |
+| M4 | GPIO23 | M4 ESC signal wire | Rear-left vertical |
+
+For every ESC, connect the signal ground to ESP32 ground. Connect the ESC high-current battery wires to the propulsion power distribution and the three ESC output wires to its matching brushless motor. Do not power an ESP32 GPIO or the ESP32 3.3 V rail from propulsion power.
+
+## Camera, light, and sensor
+
+- **Camera:** connect the onboard camera to the onboard Raspberry Pi. The Pi serves it through MJPG-streamer on HTTP port 8080.
+- **Lumen light:** black → common ground; red → the light's suitable 10–48 V supply; yellow → ESP32 GPIO27 PWM signal. GPIO27 is only a control signal and must not power the light.
+- **MS5837:** SDA → GPIO21, SCL → GPIO22, regulated sensor supply, and common ground.
+- **Pi-to-ESP32 UART:** Pi TXD → ESP32 GPIO16/RX2; Pi RXD → ESP32 GPIO17/TX2; Pi ground → ESP32 ground.
+
+## Driver and safety notes
+
+- The pump and solenoid are driven through the external L298N driver. Connect ESP32 GPIOs to the driver's inputs, not directly to the loads.
 - Keep propulsion power disconnected while checking signal wiring and initial neutral ESC output.
-
-For the full communications and power setup, see the root README and [Raspberry Pi documentation](../../rasberry_pi/README.md).
+- Test one ESC/motor pair at a time at low power with propellers removed or otherwise secured.
+- Use a properly rated physical propulsion-power disconnect; do not rely on Ethernet or software as the only emergency cutoff.
